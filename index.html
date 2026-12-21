@@ -146,8 +146,6 @@ function recalc(){
    try{let x=calc(s.formulas[i]);if(k==='ca')s.fields.ca=x;else s[k]=x}catch(e){}
   }
  });
- s.vida=Math.min(s.vida,s.vidaMax);
- s.imp=Math.min(s.imp,s.impMax);
 }
 function input(label,value,fn,type='text'){
  let l=document.createElement('label');l.textContent=label;
