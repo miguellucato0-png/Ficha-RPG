@@ -10,26 +10,28 @@
 <label>Nome<input data-field="nome"></label><label>Perfil<input data-field="perfil"></label><label>Nível<input data-field="nivel" type="number" min="1"></label><label>Divindade de origem<input data-field="divindade"></label></div><label>História<textarea data-field="historia"></textarea></label></section>
 <section><h2>Atributos</h2><p class="muted">Escolha o dado de cada atributo. O número do dado é usado nos valores máximos.</p><div id="attrs" class="grid"></div></section>
 <section><h2>Recursos</h2><div id="resources"></div><p>Classe de armadura: <strong id="ca"></strong></p></section>
-<section><h2>Perícias</h2><p class="muted">Escolha o dado de cada perícia. Cadastre os nomes da lista do mestre em Gerenciar perícias.</p><div id="skills"></div><details><summary>Gerenciar perícias</summary><label>Uma perícia por linha<textarea id="skillNames"></textarea></label><button id="saveSkills">Salvar lista</button></details></section>
+<section><h2>Perícias</h2><p class="muted">Toque no dado ao lado de cada perícia para escolher.</p><div id="skills"></div></section>
 <section><h2>Habilidades</h2><button id="choose">Escolher habilidades</button><div id="catalog" hidden></div><div id="abilities"></div><details><summary>Gerenciar catálogo de habilidades</summary><p class="muted">Uma habilidade por linha, no formato Nome | Descrição.</p><textarea id="abilityNames"></textarea><button id="saveCatalog">Salvar catálogo</button></details></section>
 <section><h2>🎲 Dados</h2><div class="line"><input id="qty" type="number" min="1" max="100" value="1" aria-label="Quantidade"><select id="die" aria-label="Dado"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option><option>100</option></select><input id="mod" type="number" value="0" aria-label="Modificador"><button id="roll">Rolar</button></div><p id="result" aria-live="polite"></p></section>
 <section><h2>Observações</h2><textarea data-field="obs"></textarea><div class="line"><button id="export">Exportar ficha</button><button id="import">Importar ficha</button><input id="file" type="file" accept=".json,application/json" hidden><button onclick="window.print()">Imprimir / PDF</button></div></section>
 </main><script>
 const $=id=>document.getElementById(id);
 const names=['Brio','Mente','Espírito'], dice=[4,6,8,10,12];
+const skillList=['Acrobacia','Atletismo','Combate','Condução','Conhecimento','Enganação','Furtividade','História','Influência','Investigação','Medicina','Misticismo','Natureza','Pontaria','Reflexo','Resistência','Sobrevivência','Tecnologia','Vontade'];
 const defaults=()=>({fields:{nivel:1},attrs:[4,4,4],vida:14,imp:14,skills:[],abilities:[],catalog:[]});
 let s=defaults();
 try{let old=JSON.parse(localStorage.getItem('ficha-rpg')||'null');if(old)s={...s,...old,fields:{...s.fields,...old.fields}}}catch(e){}
 const clamp=(v,max)=>Math.max(0,Math.min(max,Number(v)||0));
 const dieVal=v=>dice.includes(Number(v))?Number(v):4;
-s.attrs=names.map((_,i)=>dieVal(s.attrs[i]));
-s.catalog=Array.isArray(s.catalog)?s.catalog:[];
-s.skills=Array.isArray(s.skills)?s.skills:[];
-s.abilities=Array.isArray(s.abilities)?s.abilities:[];
 const normalizeItem=x=>typeof x==='string'?{nome:x,desc:''}:{nome:String(x?.nome||''),desc:String(x?.desc||'')};
-s.skills=s.skills.map(x=>({...normalizeItem(x),dado:dieVal(x?.dado)}));
-s.abilities=s.abilities.map(normalizeItem);
-s.catalog=s.catalog.map(normalizeItem);
+function normalize(){
+s.attrs=names.map((_,i)=>dieVal(s.attrs?.[i]));
+s.catalog=Array.isArray(s.catalog)?s.catalog.map(normalizeItem):[];
+s.abilities=Array.isArray(s.abilities)?s.abilities.map(normalizeItem):[];
+let old=Array.isArray(s.skills)?s.skills:[];
+s.skills=skillList.map(nome=>{let item=old.find(x=>normalizeItem(x).nome===nome);return {nome,dado:dieVal(item?.dado)}});
+}
+normalize();
 function save(){try{localStorage.setItem('ficha-rpg',JSON.stringify(s));$('status').textContent='Salvo neste navegador'}catch(e){$('status').textContent='Não foi possível salvar. Exporte a ficha.'}}
 function maxVida(){return 10+dieVal(s.attrs[0])}
 function maxImp(){return 10+dieVal(s.attrs[2])}
@@ -43,16 +45,15 @@ let line=document.createElement('div');line.className='line';let inp=document.cr
 function update(v){s[k]=clamp(v,max);inp.value=s[k];count.textContent=' '+s[k]+'/'+max;fill.style.width=(100*s[k]/max)+'%';save()}
 line.append(button('−',()=>update(s[k]-1)),inp,button('+',()=>update(s[k]+1)),button('Restaurar',()=>update(max)));inp.onchange=()=>update(inp.value);d.append(h,count,track,line);root.append(d);update(s[k])
 }$('ca').textContent=6+dieVal(s.attrs[0])}
-function skills(){let root=$('skills');root.replaceChildren();s.skills.forEach((item,i)=>{let d=document.createElement('div');d.className='skill';let name=document.createElement('span');name.textContent=item.nome;let sel=selectDie(item.dado,v=>{item.dado=v;save()});sel.setAttribute('aria-label',item.nome);d.append(name,sel,button('Rolar',()=>roll(1,item.dado)));root.append(d)})}
+function skills(){let root=$('skills');root.replaceChildren();s.skills.forEach(item=>{let d=document.createElement('div');d.className='skill';let name=document.createElement('span');name.textContent=item.nome;let sel=selectDie(item.dado,v=>{item.dado=v;save()});sel.setAttribute('aria-label','Dado de '+item.nome);d.append(name,sel,button('Rolar',()=>roll(1,item.dado)));root.append(d)})}
 function abilities(){let root=$('abilities');root.replaceChildren();s.abilities.forEach((item,i)=>{let d=document.createElement('div');d.className='entry';let h=document.createElement('strong');h.textContent=item.nome;let p=document.createElement('p');p.textContent=item.desc;d.append(h,p,button('Remover',()=>{s.abilities.splice(i,1);abilities();save()}));root.append(d)})}
 function catalog(){let root=$('catalog');root.replaceChildren();if(!s.catalog.length){root.textContent='Cadastre as habilidades do mestre no catálogo abaixo.';return}s.catalog.forEach(item=>{let d=document.createElement('div');d.className='entry';let h=document.createElement('strong');h.textContent=item.nome;let p=document.createElement('p');p.textContent=item.desc;d.append(h,p,button('Adicionar',()=>{if(!s.abilities.some(a=>a.nome===item.nome)){s.abilities.push({...item});abilities();save()}}));root.append(d)})}
-function render(){document.querySelectorAll('[data-field]').forEach(e=>{let k=e.dataset.field;e.value=s.fields[k]??'';e.oninput=()=>{s.fields[k]=e.value;save()}});attrs();resources();skills();abilities();catalog();$('skillNames').value=s.skills.map(x=>x.nome).join('\n');$('abilityNames').value=s.catalog.map(x=>x.nome+' | '+x.desc).join('\n')}
-$('saveSkills').onclick=()=>{let old=s.skills;s.skills=[...new Set($('skillNames').value.split('\n').map(x=>x.trim()).filter(Boolean))].map(nome=>({nome,dado:old.find(x=>x.nome===nome)?.dado||4}));skills();save()};
-$('saveCatalog').onclick=()=>{s.catalog=$('abilityNames').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{let [nome,...desc]=x.split('|');return {nome:nome.trim(),desc:desc.join('|').trim()}}).filter(x=>x.nome);catalog();save()};
+function render(){document.querySelectorAll('[data-field]').forEach(e=>{let k=e.dataset.field;e.value=s.fields[k]??'';e.oninput=()=>{s.fields[k]=e.value;save()}});attrs();resources();skills();abilities();catalog();$('abilityNames').value=s.catalog.map(x=>x.nome+' | '+x.desc).join('\\n')}
+$('saveCatalog').onclick=()=>{s.catalog=$('abilityNames').value.split('\\n').map(x=>x.trim()).filter(Boolean).map(x=>{let [nome,...desc]=x.split('|');return {nome:nome.trim(),desc:desc.join('|').trim()}}).filter(x=>x.nome);catalog();save()};
 $('choose').onclick=()=>{$('catalog').hidden=!$('catalog').hidden};
 $('roll').onclick=()=>roll(+$('qty').value,+$('die').value,+$('mod').value||0);
 $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='olympia-ficha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('import').onclick=()=>$('file').click();
-$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.fields||!Array.isArray(x.attrs)||x.attrs.length!==3||!Array.isArray(x.skills)||!Array.isArray(x.abilities))throw Error();if(confirm('Substituir a ficha atual pela importada?')){s={...defaults(),...x};s.attrs=names.map((_,i)=>dieVal(s.attrs[i]));s.skills=s.skills.map(v=>({...normalizeItem(v),dado:dieVal(v?.dado)}));s.abilities=s.abilities.map(normalizeItem);s.catalog=Array.isArray(s.catalog)?s.catalog.map(normalizeItem):[];render();save()}}catch(e){alert('Arquivo de ficha inválido.')}finally{$('file').value=''}};
+$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.fields||!Array.isArray(x.attrs)||x.attrs.length!==3||!Array.isArray(x.skills)||!Array.isArray(x.abilities))throw Error();if(confirm('Substituir a ficha atual pela importada?')){s={...defaults(),...x};normalize();render();save()}}catch(e){alert('Arquivo de ficha inválido.')}finally{$('file').value=''}};
 render();
 </script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js')})}</script></body></html>
