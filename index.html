@@ -1,9 +1,13 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OLYMPIA — RPG</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#172633">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{
@@ -107,9 +111,7 @@ textarea{min-height:70px;resize:vertical}
  input,select,textarea{color:#222;background:white}
 }
 </style>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#172633">
-<link rel="apple-touch-icon" href="./icons/icon-192.png"></head>
+</head>
 <body>
 <main>
 <header>
@@ -397,12 +399,14 @@ if(!s.resourceInit){
 }
 render();
 </script>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
+    navigator.serviceWorker.register("./service-worker.js")
       .catch(error => console.error("Falha ao registrar Service Worker:", error));
   });
 }
-</script></body>
+</script>
+</body>
 </html>
