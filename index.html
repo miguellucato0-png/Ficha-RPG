@@ -5,45 +5,118 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OLYMPIA — RPG</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{
+ --night:#101820;--navy:#172633;--panel:#1d2b35;--panel2:#243540;
+ --gold:#d9b66e;--gold-light:#f1d99d;--bronze:#987044;--cream:#f1eadb;
+ --muted:#b9b3a5;--green:#5eaa83;--red:#a85d4b;--line:rgba(217,182,110,.36);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#15131a;color:#eee8df;font:16px system-ui}
-main{max-width:900px;margin:auto;padding:16px}
-header{text-align:center;padding:20px 0}
-h1,h2{color:#e4bc73}
-h1{font-size:2.5rem;letter-spacing:.13em;margin:0}
-h2{font-size:1.2rem;margin:0 0 12px}
-section{background:#231e29;border:1px solid #574332;border-radius:14px;padding:16px;margin:14px 0}
-input,select,textarea,button{font:inherit;border:1px solid #655744;border-radius:8px;padding:9px;background:#17151c;color:#fff;max-width:100%}
-button{cursor:pointer;background:#50382b}
-label{display:block;margin:8px 0}
-label input,label textarea,label select{display:block;width:100%;margin-top:4px}
+html{scroll-behavior:smooth}
+body{
+ margin:0;color:var(--cream);font:15px 'Manrope',system-ui,sans-serif;
+ background:
+ radial-gradient(ellipse at 50% -15%,rgba(217,182,110,.16),transparent 42%),
+ radial-gradient(circle at 8% 30%,rgba(54,91,104,.18),transparent 28%),
+ linear-gradient(145deg,#0c141b,#172631 55%,#111a22);
+ min-height:100vh;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;z-index:-1;
+ background-image:radial-gradient(rgba(241,217,157,.28) .65px,transparent .65px);
+ background-size:17px 17px;
+}
+main{max-width:960px;margin:auto;padding:18px 16px 42px}
+header{
+ position:relative;text-align:center;padding:34px 16px 28px;margin:0 0 12px;
+ border:1px solid var(--line);border-radius:18px;
+ background:linear-gradient(135deg,rgba(35,53,64,.96),rgba(16,28,38,.96));
+ box-shadow:0 14px 38px rgba(0,0,0,.28),inset 0 0 0 5px rgba(217,182,110,.045);
+ overflow:hidden;
+}
+header:before,header:after{content:"";position:absolute;left:7%;right:7%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+header:before{top:13px}header:after{bottom:13px}
+header .laurel{font-size:1.45rem;color:var(--gold);letter-spacing:.35em;margin-bottom:5px}
+h1,h2,.greek-title{font-family:'Cinzel',Georgia,serif}
+h1{font-size:clamp(2.1rem,8vw,3.35rem);letter-spacing:.17em;color:var(--gold-light);margin:0;text-shadow:0 2px 18px rgba(217,182,110,.22)}
+header .subtitle{color:#d7c8a7;letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;margin-top:8px}
+header .motto{font-family:'Cinzel',Georgia,serif;color:var(--muted);font-size:.78rem;margin-top:14px;letter-spacing:.08em}
+#status{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:12px auto 18px;padding:7px 13px;border:1px solid rgba(94,170,131,.35);border-radius:30px;background:rgba(34,75,60,.2);color:#b8d7c5;font-size:.78rem}
+#status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+section{
+ position:relative;background:linear-gradient(145deg,rgba(35,52,63,.97),rgba(25,39,49,.98));
+ border:1px solid var(--line);border-radius:13px;padding:19px;margin:15px 0;
+ box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);
+}
+section:before{content:"";position:absolute;left:13px;right:13px;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--bronze),var(--gold),var(--bronze),transparent);opacity:.75}
+h2{display:flex;align-items:center;gap:10px;font-size:1.12rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold-light);margin:0 0 14px}
+h2:before{content:"✦";font-family:Georgia,serif;color:var(--gold);font-size:1rem}
+h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+input,select,textarea,button{
+ font:inherit;border:1px solid rgba(217,182,110,.32);border-radius:8px;padding:10px 11px;
+ background:#111d26;color:var(--cream);max-width:100%;outline:none;transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,182,110,.12)}
+button{cursor:pointer;background:linear-gradient(135deg,#765431,#493b2c);border-color:#a98754;color:#fff1d1;font-weight:700}
+button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+label{display:block;margin:8px 0;color:#d9c9a8;font-size:.86rem;font-weight:600}
+label input,label textarea,label select{display:block;width:100%;margin-top:5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
-.stat{padding:12px;background:#302735;border-radius:10px;text-align:center;min-width:0}
+.stat{
+ padding:14px;background:linear-gradient(145deg,#2a3c46,#1c2b35);
+ border:1px solid rgba(217,182,110,.23);border-radius:10px;text-align:center;min-width:0;
+ box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.stat>strong{font-family:'Cinzel',Georgia,serif;color:var(--gold-light);letter-spacing:.06em}
 .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .line input,.line select{flex:1;min-width:65px}
-.muted,.hint{color:#c2b6a6;font-size:.88em}
-.entry{border-top:1px solid #574332;padding:8px 0}
-.resource-number{font-size:1.35rem;font-weight:700;margin:8px 0}
-.bar{height:15px;background:#17151c;border-radius:10px;overflow:hidden;display:flex;margin:9px 0}
-.bar-normal{height:100%;background:#58ad7c}
-.bar-temp{height:100%;background:#e4bc73}
-.resource-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.resource-actions button{font-size:1.2rem}
+.muted,.hint{color:var(--muted);font-size:.84em}
+.entry{border-top:1px solid var(--line);padding:12px 0}
+.resource-number{font-family:'Cinzel',Georgia,serif;font-size:1.55rem;font-weight:700;color:var(--gold-light);margin:9px 0}
+.bar{height:15px;background:#0d1820;border:1px solid rgba(217,182,110,.2);border-radius:10px;overflow:hidden;display:flex;margin:10px 0}
+.bar-normal{height:100%;background:linear-gradient(90deg,#397b61,#72c397)}
+.bar-temp{height:100%;background:linear-gradient(90deg,#b98c45,#f0d28b)}
+.resource-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.resource-actions button{font-size:1.15rem}
 .skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-.skill{background:#302735;border-radius:9px;padding:10px}
+.skill{background:linear-gradient(145deg,#2a3b45,#1d2b34);border:1px solid rgba(217,182,110,.2);border-radius:9px;padding:11px}
 .skill label{margin:0}
-.skill strong{display:block;margin-bottom:6px}
-.attr-select{width:100%}
-summary{cursor:pointer;color:#e4bc73}
-textarea{min-height:70px}
+.skill strong{display:block;margin-bottom:7px;color:var(--gold-light);font-family:'Cinzel',Georgia,serif;font-size:.87rem;letter-spacing:.025em}
+.skill select{width:100%}
+.attr-select{width:100%;margin-top:10px}
+summary{cursor:pointer;color:var(--gold-light);font-family:'Cinzel',Georgia,serif;letter-spacing:.04em}
+details{padding:4px}
+textarea{min-height:70px;resize:vertical}
 #result{white-space:pre-wrap}
-@media print{button,details{display:none}body,section,.stat,.skill{background:white;color:black}h1,h2{color:black}}
+#addAbility{margin-top:8px}
+.hint{margin-top:5px}
+@media(max-width:520px){
+ main{padding:10px 10px 30px}
+ header{padding:29px 10px}
+ section{padding:14px}
+ h2{font-size:1rem}
+ .skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+ body{background:white;color:#222}
+ body:before{display:none}
+ header,section,.stat,.skill{background:white;color:#222;box-shadow:none}
+ header{border:1px solid #9a7b46}
+ h1,h2,.stat>strong,.skill strong,.resource-number{color:#705326}
+ button,details,#status{display:none}
+ input,select,textarea{color:#222;background:white}
+}
 </style>
 </head>
 <body>
 <main>
-<header><h1>⚡ OLYMPIA</h1><div>Sistema de RPG • Mitologia Grega</div></header>
-<p id="status" class="muted">Salvamento local automático</p>
+<header>
+ <div class="laurel">❧ ✧ ❧</div>
+ <h1>OLYMPIA</h1>
+ <div class="subtitle">Sistema de RPG • Mitologia Grega</div>
+ <div class="motto">“Sob o olhar dos deuses, nasce a lenda.”</div>
+</header>
+<p id="status">Salvamento local automático</p>
 
 <section>
 <h2>Personagem</h2>
@@ -130,7 +203,6 @@ try{
   if(!s.skillDice)s.skillDice={};
   if(!Array.isArray(s.abilities))s.abilities=[];
   if(!Array.isArray(s.formulas)||s.formulas.length!==3)s.formulas=[...defaults().formulas];
-  // Converte dados antigos de atributos em valores válidos de dado.
   s.attrs=s.attrs.slice(0,3).map(v=>dice.includes(+v)?+v:4);
   skillNames.forEach(n=>{if(!dice.includes(+s.skillDice[n]))s.skillDice[n]=4});
  }
@@ -167,9 +239,7 @@ function recalc(){
    try{s[keys[i]]=calc(formula)}catch(e){}
   }
  });
- // Não limitar os pontos atuais ao máximo: o excedente é temporário.
 }
-// Migração obrigatória: atualiza fórmulas antigas que já estavam salvas no navegador.
 if(Number(s.schemaVersion||0)<2){
  const oldVida=Number(s.vida)||0, oldImp=Number(s.imp)||0;
  const oldVidaMax=Number(s.vidaMax)||0, oldImpMax=Number(s.impMax)||0;
@@ -213,7 +283,7 @@ function renderAttrs(){
 function renderResources(){
  recalc();
  const root=$('resources');root.replaceChildren();
- [['Vida','vida','vidaMax'],['Ímpeto','imp','impMax']].forEach(([label,key,maxKey],index)=>{
+ [['Vida','vida','vidaMax'],['Ímpeto','imp','impMax']].forEach(([label,key,maxKey])=>{
   const d=document.createElement('div');d.className='stat';
   const title=document.createElement('strong');title.textContent=label;d.append(title);
   const current=Number(s[key])||0, maximum=Number(s[maxKey])||0;
@@ -222,7 +292,6 @@ function renderResources(){
   const number=document.createElement('div');number.className='resource-number';
   number.textContent=`${current} / ${maximum}`;d.append(number);
   const bar=document.createElement('div');bar.className='bar';
-  // A barra sempre soma 100%: verde representa pontos normais e dourado, os temporários.
   const normalPart=document.createElement('div');normalPart.className='bar-normal';
   normalPart.style.width=(current>0?normal/current*100:0)+'%';
   const tempPart=document.createElement('div');tempPart.className='bar-temp';
@@ -316,7 +385,6 @@ $('file').onchange=async()=>{
 function render(){
  recalc();renderFields();renderAttrs();renderResources();renderSkills();renderAbilities();renderFormulas();
 }
-// Garante que as barras comecem cheias na primeira abertura.
 recalc();
 if(!s.resourceInit){
  s.vida=s.vidaMax;
@@ -324,9 +392,6 @@ if(!s.resourceInit){
  s.resourceInit=true;
  s.schemaVersion=2;
  save();
-}
-function render(){
- recalc();renderFields();renderAttrs();renderResources();renderSkills();renderAbilities();renderFormulas();
 }
 render();
 </script>
