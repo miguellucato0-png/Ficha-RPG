@@ -10,35 +10,34 @@ body{margin:0;background:#15131a;color:#eee8df;font:16px system-ui}
 main{max-width:900px;margin:auto;padding:16px}
 header{text-align:center;padding:20px 0}
 h1,h2{color:#e4bc73}
-h1{font-size:2.6rem;letter-spacing:.15em;margin:0}
-h2{font-size:1.25rem;margin:0 0 12px}
+h1{font-size:2.5rem;letter-spacing:.13em;margin:0}
+h2{font-size:1.2rem;margin:0 0 12px}
 section{background:#231e29;border:1px solid #574332;border-radius:14px;padding:16px;margin:14px 0}
 input,select,textarea,button{font:inherit;border:1px solid #655744;border-radius:8px;padding:9px;background:#17151c;color:#fff;max-width:100%}
 button{cursor:pointer;background:#50382b}
 label{display:block;margin:8px 0}
-label input,label textarea{display:block;width:100%;margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.stat{padding:12px;background:#302735;border-radius:10px;text-align:center}
+label input,label textarea,label select{display:block;width:100%;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.stat{padding:12px;background:#302735;border-radius:10px;text-align:center;min-width:0}
 .line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
-.line input{flex:1;min-width:65px}
-.muted{color:#c2b6a6;font-size:.9em}
+.line input,.line select{flex:1;min-width:65px}
+.muted,.hint{color:#c2b6a6;font-size:.88em}
+.entry{border-top:1px solid #574332;padding:8px 0}
+.resource-number{font-size:1.35rem;font-weight:700;margin:8px 0}
+.bar{height:15px;background:#17151c;border-radius:10px;overflow:hidden;display:flex;margin:9px 0}
+.bar-normal{height:100%;background:#58ad7c}
+.bar-temp{height:100%;background:#e4bc73}
+.resource-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resource-actions button{font-size:1.2rem}
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.skill{background:#302735;border-radius:9px;padding:10px}
+.skill label{margin:0}
+.skill strong{display:block;margin-bottom:6px}
+.attr-select{width:100%}
 summary{cursor:pointer;color:#e4bc73}
 textarea{min-height:70px}
-.entry{border-top:1px solid #574332;padding:8px 0}
-.skill-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid #574332}
-.skill-row:last-child{border-bottom:0}
-.skill-row select{width:100px;flex-shrink:0}
-.resource-card{min-width:0}
-.resource-bar{height:13px;background:#17151c;border:1px solid #655744;border-radius:99px;overflow:hidden;margin:12px 0 6px}
-.resource-fill{height:100%;width:0;background:#b94d54;border-radius:99px;transition:width .15s}
-.resource-card[data-resource='imp'] .resource-fill{background:#6e83c5}
-.resource-extra{min-height:1.4em;color:#e4bc73;font-size:.85em}
-.resource-controls{display:flex;align-items:center;gap:8px;margin:8px 0}
-.resource-controls button{width:42px;height:40px;padding:4px;font-size:1.25rem}
-.resource-controls input{min-width:0;width:76px;text-align:center}
-.resource-max input{width:100%}
-@media(max-width:420px){.skill-row select{width:90px}}
-@media print{button,details{display:none}body,section,.stat{background:white;color:black}h1,h2{color:black}}
+#result{white-space:pre-wrap}
+@media print{button,details{display:none}body,section,.stat,.skill{background:white;color:black}h1,h2{color:black}}
 </style>
 </head>
 <body>
@@ -57,30 +56,41 @@ textarea{min-height:70px}
 <label>História<textarea data-field="historia"></textarea></label>
 </section>
 
-<section><h2>Atributos</h2><div id="attrs" class="grid"></div></section>
+<section>
+<h2>Atributos</h2>
+<div id="attrs" class="grid"></div>
+</section>
 
 <section>
 <h2>Recursos</h2>
 <div class="grid" id="resources"></div>
-<label>Classe de armadura<input id="ca" data-field="ca" type="number" min="0"></label>
+<div class="stat" style="margin-top:10px">
+<strong>Classe de Armadura</strong>
+<div class="resource-number" id="caValue">6</div>
+<div class="hint">6 + Brio</div>
+</div>
 </section>
 
-<section><h2>Perícias</h2><div id="skills"></div></section>
+<section>
+<h2>Perícias</h2>
+<p class="muted">Escolha o dado de cada perícia. Os dados disponíveis vão de D4 a D12.</p>
+<div id="skills" class="skill-grid"></div>
+</section>
 
 <section>
 <h2>Habilidades</h2>
-<p class="muted">Registre as três habilidades escolhidas para o personagem.</p>
+<p class="muted">Registre as habilidades do personagem.</p>
 <div id="abilities"></div>
 <button id="addAbility">+ Habilidade</button>
 </section>
 
 <section>
 <details>
-<summary>Configurar fórmulas (mestre)</summary>
-<p class="muted">Opcional. Use brio, mente, espirito, nivel e + - * / com parênteses. Exemplo: 2 * brio + nivel. Sem fórmula, o valor é manual.</p>
+<summary>Fórmulas (mestre)</summary>
+<p class="muted">Fórmulas iniciais: Vida = 10 + Brio; Ímpeto = 10 + Espírito; CA = 6 + Brio. Use brio, mente, espirito, números e + - * / com parênteses.</p>
 <div id="formulas"></div>
 <button id="apply">Aplicar fórmulas</button>
-<p id="error"></p>
+<p id="error" class="muted"></p>
 </details>
 </section>
 
@@ -98,200 +108,189 @@ textarea{min-height:70px}
 
 <script>
 const $=id=>document.getElementById(id);
-const names=['Brio','Mente','Espírito'], keys=['brio','mente','espirito'];
-const skillNames=[
-'Acrobacia','Atletismo','Combate','Condução','Conhecimento',
-'Enganação','Furtividade','História','Influência','Investigação',
-'Medicina','Misticismo','Natureza','Pontaria','Reflexo',
-'Resistência','Sobrevivência','Tecnologia','Vontade'
-];
+const attrNames=['Brio','Mente','Espírito'];
+const attrKeys=['brio','mente','espirito'];
 const dice=[4,6,8,10,12];
-const defaultDice=()=>Object.fromEntries(skillNames.map(n=>[n,'']));
+const skillNames=['Acrobacia','Atletismo','Combate','Condução','Conhecimento','Enganação','Furtividade','História','Influência','Investigação','Medicina','Misticismo','Natureza','Pontaria','Reflexo','Resistência','Sobrevivência','Tecnologia','Vontade'];
+
 const defaults=()=>({
- fields:{nivel:1,ca:0},
- attrs:[0,0,0],
- attrDice:['D4','D4','D4'],
- skillDice:defaultDice(),
- vida:0,vidaMax:0,imp:0,impMax:0,
- skills:[],abilities:[],formulas:['','','']
+ fields:{nome:'',perfil:'',nivel:1,divindade:'',historia:'',obs:''},
+ attrs:[4,4,4],
+ skillDice:Object.fromEntries(skillNames.map(n=>[n,4])),
+ vida:0,vidaMax:10,imp:0,impMax:10,ca:6,
+ abilities:[],
+ formulas:['10 + brio','10 + espirito','6 + brio']
 });
 let s=defaults();
 try{
- let old=JSON.parse(localStorage.getItem('ficha-rpg')||'null');
+ const old=JSON.parse(localStorage.getItem('ficha-rpg')||'null');
  if(old){
-  s={...s,...old,fields:{...s.fields,...old.fields}};
-  if(!Array.isArray(s.attrDice))s.attrDice=['D4','D4','D4'];
-  if(!s.skillDice||typeof s.skillDice!=='object')s.skillDice=defaultDice();
-  skillNames.forEach(n=>{if(!s.skillDice[n])s.skillDice[n]=''});
+  s={...s,...old,fields:{...s.fields,...(old.fields||{})}};
+  if(!Array.isArray(s.attrs))s.attrs=[4,4,4];
+  if(!s.skillDice)s.skillDice={};
+  if(!Array.isArray(s.abilities))s.abilities=[];
+  if(!Array.isArray(s.formulas)||s.formulas.length!==3)s.formulas=[...defaults().formulas];
+  // Converte dados antigos de atributos em valores válidos de dado.
+  s.attrs=s.attrs.slice(0,3).map(v=>dice.includes(+v)?+v:4);
+  skillNames.forEach(n=>{if(!dice.includes(+s.skillDice[n]))s.skillDice[n]=4});
  }
 }catch(e){}
 
 function save(){
- try{
-  localStorage.setItem('ficha-rpg',JSON.stringify(s));
-  $('status').textContent='Salvo neste navegador';
- }catch(e){$('status').textContent='Não foi possível salvar. Exporte a ficha.'}
+ try{localStorage.setItem('ficha-rpg',JSON.stringify(s));$('status').textContent='Salvo neste navegador'}
+ catch(e){$('status').textContent='Não foi possível salvar. Exporte a ficha.'}
 }
+function attrValue(index){return Number(s.attrs[index])||0}
 function calc(expr){
- let t=expr.match(/\d+(?:\.\d+)?|[a-z]+|[()+\-*/]/g)||[];
- if(t.join('')!==expr.replace(/\s/g,''))throw Error('Fórmula inválida');
- let i=0,v={brio:+s.attrs[0],mente:+s.attrs[1],espirito:+s.attrs[2],nivel:+(s.fields.nivel||1)};
+ const tokens=expr.toLowerCase().match(/\d+(?:\.\d+)?|[a-z]+|[()+\-*/]/g)||[];
+ if(tokens.join('')!==expr.toLowerCase().replace(/\s/g,''))throw Error('Fórmula inválida');
+ let i=0;
+ const vars={brio:attrValue(0),mente:attrValue(1),espirito:attrValue(2)};
  function atom(){
-  let a=t[i++];
-  if(a==='('){let x=sum();if(t[i++]!==')')throw Error();return x}
+  const a=tokens[i++];
+  if(a==='('){const x=sum();if(tokens[i++]!==')')throw Error('Parênteses');return x}
   if(a==='-')return -atom();
-  if(Object.hasOwn(v,a))return v[a];
-  if(a&&/^\d/.test(a))return +a;
-  throw Error()
+  if(Object.prototype.hasOwnProperty.call(vars,a))return vars[a];
+  if(a!==undefined&&/^\d/.test(a))return Number(a);
+  throw Error('Expressão inválida');
  }
- function mul(){let x=atom();while(t[i]==='*'||t[i]==='/'){let op=t[i++],y=atom();x=op==='*'?x*y:x/y}return x}
- function sum(){let x=mul();while(t[i]==='+'||t[i]==='-'){let op=t[i++],y=mul();x=op==='+'?x+y:x-y}return x}
- let x=sum();if(i!==t.length||!Number.isFinite(x))throw Error();
- return Math.max(0,Math.floor(x))
+ function mul(){let x=atom();while(tokens[i]==='*'||tokens[i]==='/'){const op=tokens[i++],y=atom();x=op==='*'?x*y:x/y}return x}
+ function sum(){let x=mul();while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],y=mul();x=op==='+'?x+y:x-y}return x}
+ const result=sum();
+ if(i!==tokens.length||!Number.isFinite(result))throw Error('Fórmula inválida');
+ return Math.max(0,Math.floor(result));
 }
 function recalc(){
- ['vidaMax','impMax','ca'].forEach((k,i)=>{
-  if(s.formulas[i]){
-   try{let x=calc(s.formulas[i]);if(k==='ca')s.fields.ca=x;else s[k]=x}catch(e){}
+ const keys=['vidaMax','impMax','ca'];
+ s.formulas.forEach((formula,i)=>{
+  if(formula&&formula.trim()){
+   try{s[keys[i]]=calc(formula)}catch(e){}
   }
  });
+ // Não limitar os pontos atuais ao máximo: o excedente é temporário.
 }
-function input(label,value,fn,type='text'){
- let l=document.createElement('label');l.textContent=label;
- let e=document.createElement('input');e.type=type;e.value=value??'';
+function makeInput(label,value,fn,type='text'){
+ const l=document.createElement('label');l.textContent=label;
+ const e=document.createElement('input');e.type=type;e.value=value??'';
  if(type==='number')e.min=0;
- e.oninput=()=>fn(e.value);l.append(e);return l
+ e.oninput=()=>fn(e.value);
+ l.append(e);return l;
 }
-function makeDiceSelect(value,onchange){
- let select=document.createElement('select');
- select.setAttribute('aria-label','Dado');
- dice.forEach(n=>{
-  let op=document.createElement('option');
-  op.value='D'+n;op.textContent='D'+n;select.append(op);
- });
- select.value=value||'D4';
- select.onchange=()=>onchange(select.value);
- return select;
-}
-function resources(){
- let root=$('resources');root.replaceChildren();
- for(let [label,k,max] of [['Vida','vida','vidaMax'],['Ímpeto','imp','impMax']]){
-  let d=document.createElement('div');d.className='stat resource-card';d.dataset.resource=k;
-  let h=document.createElement('b');h.textContent=label;d.append(h);
-
-  let current=Math.max(0,Number(s[k])||0), maximum=Math.max(0,Number(s[max])||0);
-  let bar=document.createElement('div');bar.className='resource-bar';bar.setAttribute('role','progressbar');
-  bar.setAttribute('aria-label',label);bar.setAttribute('aria-valuemin','0');
-  bar.setAttribute('aria-valuemax',String(maximum));bar.setAttribute('aria-valuenow',String(current));
-  let fill=document.createElement('div');fill.className='resource-fill';
-  fill.style.width=(maximum>0?Math.min(100,current/maximum*100):(current>0?100:0))+'%';
-  bar.append(fill);d.append(bar);
-
-  let controls=document.createElement('div');controls.className='resource-controls';
-  let minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Diminuir '+label);
-  let value=document.createElement('input');value.type='number';value.min='0';value.step='1';value.value=current;value.setAttribute('aria-label',label+' atual');
-  let plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Aumentar '+label);
-  const update=v=>{s[k]=Math.max(0,Math.floor(Number(v)||0));resources();save()};
-  minus.onclick=()=>update(current-1);plus.onclick=()=>update(current+1);
-  value.onchange=()=>update(value.value);
-  value.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();value.blur()}};
-  controls.append(minus,value,plus);d.append(controls);
-
-  let extra=document.createElement('div');extra.className='resource-extra';
-  let temporary=Math.max(0,current-maximum);
-  extra.textContent=temporary>0?temporary+' '+(k==='vida'?'PV temporários':'Ímpeto temporário'): ' ';
-  d.append(extra);
-
-  let mx=input('Máximo',maximum,v=>{s[max]=Math.max(0,Math.floor(Number(v)||0));resources();save()},'number');
-  mx.className='resource-max';
-  mx.querySelector('input').step='1';
-  mx.querySelector('input').disabled=!!s.formulas[k==='vida'?0:1];
-  d.append(mx);root.append(d)
- }
-}
-function lists(){
- let root=$('abilities'),arr=s.abilities;
- root.replaceChildren();
- arr.forEach((item,i)=>{
-  if(typeof item==='string')item=arr[i]={nome:item,desc:''};
-  let d=document.createElement('div');d.className='entry';
-  d.append(input('Nome',item.nome,v=>{item.nome=v;save()}));
-  d.append(input('Descrição',item.desc,v=>{item.desc=v;save()}));
-  let b=document.createElement('button');b.textContent='Remover';
-  b.onclick=()=>{arr.splice(i,1);lists();save()};
-  d.append(b);root.append(d)
+function renderAttrs(){
+ const root=$('attrs');root.replaceChildren();
+ attrNames.forEach((name,i)=>{
+  const d=document.createElement('div');d.className='stat';
+  const title=document.createElement('strong');title.textContent=name;d.append(title);
+  const sel=document.createElement('select');sel.className='attr-select';
+  dice.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='D'+n;sel.append(o)});
+  sel.value=String(s.attrs[i]);
+  sel.onchange=()=>{s.attrs[i]=Number(sel.value);recalc();renderResources();save()};
+  d.append(sel);root.append(d);
  });
 }
-function render(){
+function renderResources(){
  recalc();
- document.querySelectorAll('[data-field]').forEach(e=>{
-  let k=e.dataset.field;e.value=s.fields[k]??'';
-  e.oninput=()=>{
-   s.fields[k]=e.value;
-   if(k==='nivel'){recalc();resources();$('ca').value=s.fields.ca}
-   save()
-  }
+ const root=$('resources');root.replaceChildren();
+ [['Vida','vida','vidaMax'],['Ímpeto','imp','impMax']].forEach(([label,key,maxKey],index)=>{
+  const d=document.createElement('div');d.className='stat';
+  const title=document.createElement('strong');title.textContent=label;d.append(title);
+  const current=Number(s[key])||0, maximum=Number(s[maxKey])||0;
+  const temporary=Math.max(0,current-maximum);
+  const normal=Math.min(current,maximum);
+  const number=document.createElement('div');number.className='resource-number';
+  number.textContent=`${current} / ${maximum}`;d.append(number);
+  const bar=document.createElement('div');bar.className='bar';
+  const normalPart=document.createElement('div');normalPart.className='bar-normal';
+  normalPart.style.width=(maximum>0?Math.min(100,normal/maximum*100):0)+'%';
+  const tempPart=document.createElement('div');tempPart.className='bar-temp';
+  tempPart.style.width=(maximum>0?Math.min(100,temporary/maximum*100):0)+'%';
+  bar.append(normalPart,tempPart);d.append(bar);
+  const note=document.createElement('div');note.className='hint';
+  note.textContent=temporary>0?`${temporary} ${label==='Vida'?'PV':'pontos'} temporário(s)`:'Sem pontos temporários';
+  d.append(note);
+  const edit=makeInput('Valor atual',current,v=>{s[key]=Math.max(0,Math.floor(Number(v)||0));renderResources();save()},'number');
+  d.append(edit);
+  const actions=document.createElement('div');actions.className='resource-actions';
+  const minus=document.createElement('button');minus.textContent='− 1';minus.type='button';
+  minus.onclick=()=>{s[key]=Math.max(0,(Number(s[key])||0)-1);renderResources();save()};
+  const plus=document.createElement('button');plus.textContent='+ 1';plus.type='button';
+  plus.onclick=()=>{s[key]=(Number(s[key])||0)+1;renderResources();save()};
+  actions.append(minus,plus);d.append(actions);
+  const maxLine=document.createElement('div');maxLine.className='hint';maxLine.textContent=`Máximo calculado: ${maximum}`;
+  d.append(maxLine);root.append(d);
  });
- $('attrs').replaceChildren();
- names.forEach((name,i)=>{
-  let d=document.createElement('div');d.className='stat';
-  let h=document.createElement('b');h.textContent=name;d.append(h);
-  let line=document.createElement('div');line.className='line';
-  let val=document.createElement('strong');val.textContent=s.attrs[i];
-  for(let n of [-1,1]){
-   let b=document.createElement('button');b.textContent=n<0?'−':'+';
-   b.onclick=()=>{s.attrs[i]=Math.max(0,+s.attrs[i]+n);render();save()};
-   if(n===1)line.append(val);
-   line.append(b)
-  }
-  d.append(line);
-  d.append(makeDiceSelect(s.attrDice[i],v=>{s.attrDice[i]=v;save()}));
-  $('attrs').append(d)
- });
- $('skills').replaceChildren();
+ $('caValue').textContent=String(s.ca);
+}
+function renderSkills(){
+ const root=$('skills');root.replaceChildren();
  skillNames.forEach(name=>{
-  let row=document.createElement('div');row.className='skill-row';
-  let label=document.createElement('span');label.textContent=name;
-  row.append(label);
-  row.append(makeDiceSelect(s.skillDice[name],v=>{s.skillDice[name]=v;save()}));
-  $('skills').append(row)
+  const d=document.createElement('div');d.className='skill';
+  const strong=document.createElement('strong');strong.textContent=name;d.append(strong);
+  const label=document.createElement('label');label.textContent='Dado';
+  const select=document.createElement('select');
+  dice.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='D'+n;select.append(o)});
+  select.value=String(s.skillDice[name]||4);
+  select.onchange=()=>{s.skillDice[name]=Number(select.value);save()};
+  label.append(select);d.append(label);root.append(d);
  });
- resources();lists();
- $('ca').disabled=!!s.formulas[2];
- $('ca').oninput=()=>{s.fields.ca=Math.max(0,+$('ca').value);save()};
- $('formulas').replaceChildren();let draft=[...s.formulas];
- ['Vida máxima','Ímpeto máximo','Classe de armadura'].forEach((n,i)=>$('formulas').append(input(n,draft[i],v=>draft[i]=v)));
+}
+function renderAbilities(){
+ const root=$('abilities');root.replaceChildren();
+ s.abilities.forEach((item,index)=>{
+  if(typeof item==='string')item=s.abilities[index]={nome:item,desc:''};
+  const d=document.createElement('div');d.className='entry';
+  d.append(makeInput('Nome',item.nome,v=>{item.nome=v;save()}));
+  const l=document.createElement('label');l.textContent='Descrição';
+  const area=document.createElement('textarea');area.value=item.desc||'';
+  area.oninput=()=>{item.desc=area.value;save()};l.append(area);d.append(l);
+  const remove=document.createElement('button');remove.textContent='Remover';
+  remove.onclick=()=>{s.abilities.splice(index,1);renderAbilities();save()};
+  d.append(remove);root.append(d);
+ });
+}
+function renderFields(){
+ document.querySelectorAll('[data-field]').forEach(e=>{
+  const key=e.dataset.field;e.value=s.fields[key]??'';
+  e.oninput=()=>{s.fields[key]=e.value;save()};
+ });
+}
+function renderFormulas(){
+ const root=$('formulas');root.replaceChildren();
+ ['Vida máxima','Ímpeto máximo','Classe de armadura'].forEach((label,i)=>{
+  root.append(makeInput(label,s.formulas[i],v=>{s.formulas[i]=v},'text'));
+ });
  $('apply').onclick=()=>{
   try{
-   draft.forEach(v=>{if(v.trim())calc(v)});
-   s.formulas=draft;render();save();
-   $('error').textContent='Fórmulas aplicadas.'
+   s.formulas.forEach(f=>{if(f.trim())calc(f)});
+   recalc();renderResources();save();$('error').textContent='Fórmulas aplicadas.';
   }catch(e){$('error').textContent='Confira a sintaxe das fórmulas.'}
  };
 }
-$('addAbility').onclick=()=>{s.abilities.push({nome:'',desc:''});lists();save()};
+$('addAbility').onclick=()=>{s.abilities.push({nome:'',desc:''});renderAbilities();save()};
 $('export').onclick=()=>{
- let a=document.createElement('a');
+ const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));
- a.download='olympia-ficha.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ a.download='olympia-ficha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
  try{
-  let f=$('file').files[0];if(!f)return;
-  let x=JSON.parse(await f.text());
-  if(!x.fields||!Array.isArray(x.attrs)||x.attrs.length!==3||!Array.isArray(x.abilities)||!Array.isArray(x.formulas)||x.formulas.length!==3)throw Error();
+  const file=$('file').files[0];if(!file)return;
+  const x=JSON.parse(await file.text());
+  if(!x.fields||!Array.isArray(x.attrs)||!Array.isArray(x.abilities))throw Error();
   if(confirm('Substituir a ficha atual pela importada?')){
    s={...defaults(),...x,fields:{...defaults().fields,...x.fields}};
-   if(!Array.isArray(s.attrDice))s.attrDice=['D4','D4','D4'];
-   if(!s.skillDice)s.skillDice=defaultDice();
-   skillNames.forEach(n=>{if(!s.skillDice[n])s.skillDice[n]=''});
-   render();save()
+   s.attrs=s.attrs.slice(0,3).map(v=>dice.includes(+v)?+v:4);
+   s.skillDice={...defaults().skillDice,...(x.skillDice||{})};
+   s.formulas=Array.isArray(x.formulas)&&x.formulas.length===3?x.formulas:[...defaults().formulas];
+   render();save();
   }
  }catch(e){alert('Arquivo de ficha inválido.')}
  finally{$('file').value=''}
 };
+function render(){
+ recalc();renderFields();renderAttrs();renderResources();renderSkills();renderAbilities();renderFormulas();
+}
 render();
 </script>
 </body>
