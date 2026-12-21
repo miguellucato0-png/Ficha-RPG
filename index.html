@@ -1,43 +1,68 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLYMPIA — RPG</title><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#171729">
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLYMPIA — RPG</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#15131a;color:#eee8df;font:16px system-ui}main{max-width:900px;margin:auto;padding:16px}header{text-align:center;padding:20px 0}h1,h2{color:#e4bc73}h1{font-size:2.6rem;letter-spacing:.15em;margin:0}h2{font-size:1.25rem;margin:0 0 12px}section{background:#231e29;border:1px solid #574332;border-radius:14px;padding:16px;margin:14px 0}input,select,textarea,button{font:inherit;border:1px solid #655744;border-radius:8px;padding:9px;background:#17151c;color:#fff;max-width:100%}button{cursor:pointer;background:#50382b}label{display:block;margin:8px 0}label input,label textarea,label select{display:block;width:100%;margin-top:4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat{padding:12px;background:#302735;border-radius:10px;text-align:center}.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.line input{flex:1;min-width:65px}.muted{color:#c2b6a6;font-size:.9em}summary{cursor:pointer;color:#e4bc73}textarea{min-height:70px;width:100%}#result{white-space:pre-wrap}.entry{border-top:1px solid #574332;padding:8px 0}.track{height:16px;background:#15131a;border-radius:20px;overflow:hidden;margin:8px 0}.fill{height:100%;border-radius:20px;transition:width .15s}.vida{background:#32965b}.imp{background:#427bdb}.extra{background:#e4bc73}.skill{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #574332}.skill select{width:85px}.resource{background:#302735;padding:12px;border-radius:10px;margin:8px 0}.resource input{width:90px}@media print{button,details{display:none}body,section,.stat,.resource{background:white;color:black}h1,h2{color:black}}
-</style></head><body><main><header><h1>⚡ OLYMPIA</h1><div>Sistema de RPG • Mitologia Grega</div></header>
+*{box-sizing:border-box}body{margin:0;background:#15131a;color:#eee8df;font:16px system-ui}main{max-width:900px;margin:auto;padding:16px}header{text-align:center;padding:20px 0}h1,h2{color:#e4bc73}h1{font-size:2.6rem;letter-spacing:.15em;margin:0}h2{font-size:1.25rem;margin:0 0 12px}section{background:#231e29;border:1px solid #574332;border-radius:14px;padding:16px;margin:14px 0}input,select,textarea,button{font:inherit;border:1px solid #655744;border-radius:8px;padding:9px;background:#17151c;color:#fff;max-width:100%}button{cursor:pointer;background:#50382b}label{display:block;margin:8px 0}label input,label textarea{display:block;width:100%;margin-top:4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat{padding:12px;background:#302735;border-radius:10px;text-align:center}.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.line input{flex:1;min-width:65px}.muted{color:#c2b6a6;font-size:.9em}summary{cursor:pointer;color:#e4bc73}textarea{min-height:70px}#result{white-space:pre-wrap}.entry{border-top:1px solid #574332;padding:8px 0} @media print{button,details{display:none}body,section,.stat{background:white;color:black}h1,h2{color:black}}
+</style></head><body><main>
+<header><h1>⚡ OLYMPIA</h1><div>Sistema de RPG • Mitologia Grega</div></header>
 <p id="status" class="muted">Salvamento local automático</p>
 <section><h2>Personagem</h2><div class="grid"><label>Nome<input data-field="nome"></label><label>Perfil<input data-field="perfil"></label><label>Nível<input data-field="nivel" type="number" min="1"></label><label>Divindade de origem<input data-field="divindade"></label></div><label>História<textarea data-field="historia"></textarea></label></section>
-<section><h2>Atributos</h2><p class="muted">Escolha o dado de cada atributo. O número do dado é usado nos valores máximos.</p><div id="attrs" class="grid"></div></section>
-<section><h2>Recursos</h2><div id="resources"></div><p>Classe de armadura: <strong id="ca"></strong></p></section>
-<section><h2>Perícias</h2><p class="muted">Toque no seletor 🎲 ao lado da perícia para escolher o dado.</p><div id="skills"></div></section>
-<section><h2>Habilidades</h2><button id="choose">Escolher habilidades</button><div id="catalog" hidden></div><div id="abilities"></div><details><summary>Gerenciar catálogo de habilidades</summary><p class="muted">Uma habilidade por linha, no formato Nome | Descrição.</p><textarea id="abilityNames"></textarea><button id="saveCatalog">Salvar catálogo</button></details></section>
-<section><h2>🎲 Dados</h2><div class="line"><input id="qty" type="number" min="1" max="100" value="1" aria-label="Quantidade"><select id="die" aria-label="Dado"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option selected>20</option><option>100</option></select><input id="mod" type="number" value="0" aria-label="Modificador"><button id="roll">Rolar</button></div><p id="result" aria-live="polite"></p></section>
-<section><h2>Observações</h2><textarea data-field="obs"></textarea><div class="line"><button id="export">Exportar ficha</button><button id="import">Importar ficha</button><input id="file" type="file" accept=".json,application/json" hidden><button onclick="window.print()">Imprimir / PDF</button></div></section></main><script>
+<section><h2>Atributos</h2><div id="attrs" class="grid"></div></section>
+<section><h2>Recursos</h2><div class="grid" id="resources"></div><label>Classe de armadura<input id="ca" data-field="ca" type="number" min="0"></label></section>
+<section><h2>Perícias</h2><div id="skills"></div><button id="addSkill">+ Perícia</button></section>
+<section><h2>Habilidades</h2><p class="muted">Registre as três habilidades escolhidas para o personagem.</p><div id="abilities"></div><button id="addAbility">+ Habilidade</button></section>
+<section><details><summary>Configurar fórmulas (mestre)</summary><p class="muted">Opcional. Use brio, mente, espirito, nivel e + - * / com parênteses. Exemplo: 2 * brio + nivel. Sem fórmula, o valor é manual.</p><div id="formulas"></div><button id="apply">Aplicar fórmulas</button><p id="error"></p></details></section>
+<section><h2>Observações</h2><textarea data-field="obs" style="width:100%"></textarea><div class="line"><button id="export">Exportar ficha</button><button id="import">Importar ficha</button><input id="file" type="file" accept=".json,application/json" hidden><button onclick="window.print()">Imprimir / PDF</button></div></section>
+</main><script>
 const $=id=>document.getElementById(id);
-const names=['Brio','Mente','Espírito'],dice=[4,6,8,10,12];
-const skillList=['Acrobacia','Atletismo','Combate','Condução','Conhecimento','Enganação','Furtividade','História','Influência','Investigação','Medicina','Misticismo','Natureza','Pontaria','Reflexo','Resistência','Sobrevivência','Tecnologia','Vontade'];
-const defaults=()=>({fields:{nivel:1},attrs:[4,4,4],vida:14,imp:14,skills:[],abilities:[],catalog:[]});
-let s=defaults();try{let old=JSON.parse(localStorage.getItem('ficha-rpg')||'null');if(old)s={...s,...old,fields:{...s.fields,...old.fields}}}catch(e){}
-const clamp=(v,max)=>Math.max(0,Math.min(max,Number(v)||0));
-const dieVal=v=>dice.includes(Number(v))?Number(v):4;
-const normalizeItem=x=>typeof x==='string'?{nome:x,desc:''}:{nome:String(x?.nome||''),desc:String(x?.desc||'')};
-function normalize(){s.attrs=names.map((_,i)=>dieVal(s.attrs?.[i]));s.catalog=Array.isArray(s.catalog)?s.catalog.map(normalizeItem):[];s.abilities=Array.isArray(s.abilities)?s.abilities.map(normalizeItem):[];let old=Array.isArray(s.skills)?s.skills:[];s.skills=skillList.map(nome=>{let item=old.find(x=>x&&x.nome===nome);return {nome,dado:dieVal(item?.dado)}});s.fields=s.fields||{nivel:1};s.vida=Math.max(0,Math.floor(Number(s.vida)||0));s.imp=Math.max(0,Math.floor(Number(s.imp)||0))}
-normalize();
+const names=['Brio','Mente','Espírito'], keys=['brio','mente','espirito'];
+const defaults=()=>({fields:{nivel:1,ca:0},attrs:[0,0,0],vida:0,vidaMax:0,imp:0,impMax:0,skills:[],abilities:[],formulas:['','','']});
+let s=defaults();
+try{let old=JSON.parse(localStorage.getItem('ficha-rpg')||'null');if(old)s={...s,...old,fields:{...s.fields,...old.fields}}}catch(e){}
 function save(){try{localStorage.setItem('ficha-rpg',JSON.stringify(s));$('status').textContent='Salvo neste navegador'}catch(e){$('status').textContent='Não foi possível salvar. Exporte a ficha.'}}
-function maxVida(){return 10+dieVal(s.attrs[0])}function maxImp(){return 10+dieVal(s.attrs[2])}
-function roll(n,d,m=0){n=Math.min(100,Math.max(1,Math.floor(n)||1));let a=Array.from({length:n},()=>1+Math.floor(Math.random()*d));$('result').textContent=a.join(' + ')+(m?' '+(m>=0?'+ ':'- ')+Math.abs(m):'')+' = '+(a.reduce((x,y)=>x+y,0)+m)}
-function selectDie(value,change){let el=document.createElement('select');dice.forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent='D'+n;el.append(o)});el.value=dieVal(value);el.onchange=()=>change(+el.value);return el}
-function button(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
-function attrs(){let root=$('attrs');root.replaceChildren();names.forEach((name,i)=>{let d=document.createElement('div');d.className='stat';let h=document.createElement('b');h.textContent=name;d.append(h);let sel=selectDie(s.attrs[i],v=>{s.attrs[i]=v;resources();save()});sel.setAttribute('aria-label',name);d.append(sel,button('Rolar',()=>roll(1,s.attrs[i])));root.append(d)})}
-function resources(){let root=$('resources');root.replaceChildren();for(let [label,k,max,cls] of [['Vida','vida',maxVida(),'vida'],['Ímpeto','imp',maxImp(),'imp']]){
-let d=document.createElement('div');d.className='resource';let h=document.createElement('strong');h.textContent=label;let count=document.createElement('span');let track=document.createElement('div');track.className='track';let fill=document.createElement('div');fill.className='fill '+cls;let bonus=document.createElement('div');bonus.className='fill extra';track.append(fill,bonus);track.style.display='flex';
-let line=document.createElement('div');line.className='line';let inp=document.createElement('input');inp.type='number';inp.min=0;inp.setAttribute('aria-label',label+' atual');
-function update(v){s[k]=Math.max(0,Math.floor(Number(v)||0));inp.value=s[k];let extra=Math.max(0,s[k]-max);count.textContent=' '+s[k]+'/'+max+(extra?' (+'+extra+' temporário)':'');fill.style.width=(100*Math.min(s[k],max)/max)+'%';bonus.style.width=(100*extra/Math.max(max,s[k]))+'%';fill.style.width=(100*Math.min(s[k],max)/Math.max(max,s[k]))+'%';save()}
-line.append(button('−',()=>update(s[k]-1)),inp,button('+',()=>update(s[k]+1)),button('Restaurar',()=>update(max)));inp.onchange=()=>update(inp.value);d.append(h,count,track,line);root.append(d);update(s[k])} $('ca').textContent=6+dieVal(s.attrs[0])}
-function skills(){let root=$('skills');root.replaceChildren();s.skills.forEach(item=>{let d=document.createElement('div');d.className='skill';let name=document.createElement('span');name.textContent=item.nome;let sel=selectDie(item.dado,v=>{item.dado=v;save()});sel.setAttribute('aria-label','Dado de '+item.nome);let group=document.createElement('div');group.className='line';group.append(sel,button('🎲',()=>{roll(1,item.dado);$('result').scrollIntoView({behavior:'smooth',block:'center'})}));d.append(name,group);root.append(d)})}
-function abilities(){let root=$('abilities');root.replaceChildren();s.abilities.forEach((item,i)=>{let d=document.createElement('div');d.className='entry';let h=document.createElement('strong');h.textContent=item.nome;let p=document.createElement('p');p.textContent=item.desc;d.append(h,p,button('Remover',()=>{s.abilities.splice(i,1);abilities();save()}));root.append(d)})}
-function catalog(){let root=$('catalog');root.replaceChildren();if(!s.catalog.length){root.textContent='Cadastre as habilidades do mestre no catálogo abaixo.';return}s.catalog.forEach(item=>{let d=document.createElement('div');d.className='entry';let h=document.createElement('strong');h.textContent=item.nome;let p=document.createElement('p');p.textContent=item.desc;d.append(h,p,button('Adicionar',()=>{if(!s.abilities.some(a=>a.nome===item.nome)){s.abilities.push({...item});abilities();save()}}));root.append(d)})}
-function render(){document.querySelectorAll('[data-field]').forEach(e=>{let k=e.dataset.field;e.value=s.fields[k]??'';e.oninput=()=>{s.fields[k]=e.value;save()}});attrs();resources();skills();abilities();catalog();$('abilityNames').value=s.catalog.map(x=>x.nome+' | '+x.desc).join('\n')}
-$('saveCatalog').onclick=()=>{s.catalog=$('abilityNames').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{let [nome,...desc]=x.split('|');return {nome:nome.trim(),desc:desc.join('|').trim()}}).filter(x=>x.nome);catalog();save()};
-$('choose').onclick=()=>{$('catalog').hidden=!$('catalog').hidden};$('roll').onclick=()=>roll(+$('qty').value,+$('die').value,+$('mod').value||0);
+function calc(expr){
+let t=expr.match(/\d+(?:\.\d+)?|[a-z]+|[()+\-*/]/g)||[];
+if(t.join('')!==expr.replace(/\s/g,''))throw Error('Fórmula inválida');
+let i=0,v={brio:+s.attrs[0],mente:+s.attrs[1],espirito:+s.attrs[2],nivel:+(s.fields.nivel||1)};
+function atom(){let a=t[i++];if(a==='('){let x=sum();if(t[i++]!==')')throw Error();return x}if(a==='-')return -atom();if(Object.hasOwn(v,a))return v[a];if(a&&/^\d/.test(a))return +a;throw Error()}
+function mul(){let x=atom();while(t[i]==='*'||t[i]==='/'){let op=t[i++],y=atom();x=op==='*'?x*y:x/y}return x}
+function sum(){let x=mul();while(t[i]==='+'||t[i]==='-'){let op=t[i++],y=mul();x=op==='+'?x+y:x-y}return x}
+let x=sum();if(i!==t.length||!Number.isFinite(x))throw Error();return Math.max(0,Math.floor(x))}
+function recalc(){['vidaMax','impMax','ca'].forEach((k,i)=>{if(s.formulas[i]){try{let x=calc(s.formulas[i]);if(k==='ca')s.fields.ca=x;else s[k]=x}catch(e){}}});s.vida=Math.min(s.vida,s.vidaMax);s.imp=Math.min(s.imp,s.impMax)}
+function roll(n,d,m){n=Math.min(100,Math.max(1,Math.floor(n)||1));let a=Array.from({length:n},()=>1+Math.floor(Math.random()*d));$('result').textContent=a.join(' + ')+' '+(m>=0?'+ ':'- ')+Math.abs(m)+' = '+(a.reduce((x,y)=>x+y,0)+m)}
+function input(label,value,fn,type='text'){let l=document.createElement('label');l.textContent=label;let e=document.createElement('input');e.type=type;e.value=value??'';if(type==='number')e.min=0;e.oninput=()=>fn(e.value);l.append(e);return l}
+function resources(){
+let root=$('resources');root.replaceChildren();
+for(let [label,k,max] of [['Vida','vida','vidaMax'],['Ímpeto','imp','impMax']]){
+let d=document.createElement('div');d.className='stat';let h=document.createElement('b');h.textContent=label;d.append(h);
+let cur=input('Atual',s[k],v=>{s[k]=Math.min(s[max],Math.max(0,+v));save()},'number');
+let mx=input('Máximo',s[max],v=>{s[max]=Math.max(0,+v);s[k]=Math.min(s[k],s[max]);save()},'number');
+mx.querySelector('input').disabled=!!s.formulas[k==='vida'?0:1];d.append(cur,mx);root.append(d)
+}}
+function lists(){
+for(let [id,arr] of [['skills',s.skills],['abilities',s.abilities]]){
+let root=$(id);root.replaceChildren();arr.forEach((item,i)=>{
+if(typeof item==='string')item=arr[i]={nome:item,desc:''};
+let d=document.createElement('div');d.className='entry';
+d.append(input('Nome',item.nome,v=>{item.nome=v;save()}),input(id==='skills'?'Bônus':'Descrição',item.desc,v=>{item.desc=v;save()}));
+let b=document.createElement('button');b.textContent='Remover';b.onclick=()=>{arr.splice(i,1);lists();save()};d.append(b);root.append(d)
+})}}
+function render(){
+recalc();
+document.querySelectorAll('[data-field]').forEach(e=>{let k=e.dataset.field;e.value=s.fields[k]??'';e.oninput=()=>{s.fields[k]=e.value;if(k==='nivel'){recalc();resources();$('ca').value=s.fields.ca}save()}});
+$('attrs').replaceChildren();names.forEach((name,i)=>{let d=document.createElement('div');d.className='stat';let h=document.createElement('b');h.textContent=name;d.append(h);
+let line=document.createElement('div');line.className='line';let val=document.createElement('strong');val.textContent=s.attrs[i];
+for(let n of [-1,1]){let b=document.createElement('button');b.textContent=n<0?'−':'+';b.onclick=()=>{s.attrs[i]=Math.max(0,+s.attrs[i]+n);render();save()};if(n===1)line.append(val);line.append(b)}
+d.append(line);let b=document.createElement('button');b.textContent='🎲 D20';b.onclick=()=>roll(1,20,+s.attrs[i]);d.append(b);$('attrs').append(d)});
+resources();lists();
+$('ca').disabled=!!s.formulas[2];$('ca').oninput=()=>{s.fields.ca=Math.max(0,+$('ca').value);save()};
+$('formulas').replaceChildren();let draft=[...s.formulas];
+['Vida máxima','Ímpeto máximo','Classe de armadura'].forEach((n,i)=>$('formulas').append(input(n,draft[i],v=>draft[i]=v)));
+$('apply').onclick=()=>{try{draft.forEach(v=>{if(v.trim())calc(v)});s.formulas=draft;render();save();$('error').textContent='Fórmulas aplicadas.'}catch(e){$('error').textContent='Confira a sintaxe das fórmulas.'}};
+}
+$('addSkill').onclick=()=>{s.skills.push({nome:'',desc:''});lists();save()};
+$('addAbility').onclick=()=>{s.abilities.push({nome:'',desc:''});lists();save()};
 $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='olympia-ficha.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.fields||!Array.isArray(x.attrs)||x.attrs.length!==3||!Array.isArray(x.skills)||!Array.isArray(x.abilities))throw Error();if(confirm('Substituir a ficha atual pela importada?')){s={...defaults(),...x};normalize();render();save()}}catch(e){alert('Arquivo de ficha inválido.')}finally{$('file').value=''}};
-render();save();
-</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js')})}</script></body></html>
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.fields||!Array.isArray(x.attrs)||x.attrs.length!==3||!Array.isArray(x.skills)||!Array.isArray(x.abilities)||!Array.isArray(x.formulas)||x.formulas.length!==3)throw Error();if(confirm('Substituir a ficha atual pela importada?')){s={...defaults(),...x};render();save()}}catch(e){alert('Arquivo de ficha inválido.')}finally{$('file').value=''}};
+render();
+</script></body></html>
