@@ -67,7 +67,7 @@ textarea{min-height:70px}
 <div class="stat" style="margin-top:10px">
 <strong>Classe de Armadura</strong>
 <div class="resource-number" id="caValue">6</div>
-<div class="hint">6 + Brio</div>
+<div class="hint">Igual ao dado de Brio</div>
 </div>
 </section>
 
@@ -87,7 +87,7 @@ textarea{min-height:70px}
 <section>
 <details>
 <summary>Fórmulas (mestre)</summary>
-<p class="muted">Fórmulas iniciais: Vida = 10 + Brio; Ímpeto = 10 + Espírito; CA = 6 + Brio. Use brio, mente, espirito, números e + - * / com parênteses.</p>
+<p class="muted">Fórmulas iniciais: Vida = 10 + Brio; Ímpeto = 10 + Espírito; CA = Brio. Use brio, mente, espirito, números e + - * / com parênteses.</p>
 <div id="formulas"></div>
 <button id="apply">Aplicar fórmulas</button>
 <p id="error" class="muted"></p>
@@ -117,9 +117,9 @@ const defaults=()=>({
  fields:{nome:'',perfil:'',nivel:1,divindade:'',historia:'',obs:''},
  attrs:[4,4,4],
  skillDice:Object.fromEntries(skillNames.map(n=>[n,4])),
- vida:0,vidaMax:10,imp:0,impMax:10,ca:6,
+ vida:0,vidaMax:14,imp:0,impMax:14,ca:4,resourceInit:false,
  abilities:[],
- formulas:['10 + brio','10 + espirito','6 + brio']
+ formulas:['10 + brio','10 + espirito','brio']
 });
 let s=defaults();
 try{
@@ -184,7 +184,14 @@ function renderAttrs(){
   const sel=document.createElement('select');sel.className='attr-select';
   dice.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent='D'+n;sel.append(o)});
   sel.value=String(s.attrs[i]);
-  sel.onchange=()=>{s.attrs[i]=Number(sel.value);recalc();renderResources();save()};
+  sel.onchange=()=>{
+   const wasVidaFull=(Number(s.vida)||0)===(Number(s.vidaMax)||0);
+   const wasImpFull=(Number(s.imp)||0)===(Number(s.impMax)||0);
+   s.attrs[i]=Number(sel.value);recalc();
+   if(wasVidaFull)s.vida=s.vidaMax;
+   if(wasImpFull)s.imp=s.impMax;
+   renderResources();save()
+  };
   d.append(sel);root.append(d);
  });
 }
@@ -200,15 +207,18 @@ function renderResources(){
   const number=document.createElement('div');number.className='resource-number';
   number.textContent=`${current} / ${maximum}`;d.append(number);
   const bar=document.createElement('div');bar.className='bar';
+  // A barra sempre soma 100%: verde representa pontos normais e dourado, os temporários.
   const normalPart=document.createElement('div');normalPart.className='bar-normal';
-  normalPart.style.width=(maximum>0?Math.min(100,normal/maximum*100):0)+'%';
+  normalPart.style.width=(current>0?normal/current*100:0)+'%';
   const tempPart=document.createElement('div');tempPart.className='bar-temp';
-  tempPart.style.width=(maximum>0?Math.min(100,temporary/maximum*100):0)+'%';
+  tempPart.style.width=(current>0?temporary/current*100:0)+'%';
   bar.append(normalPart,tempPart);d.append(bar);
   const note=document.createElement('div');note.className='hint';
   note.textContent=temporary>0?`${temporary} ${label==='Vida'?'PV':'pontos'} temporário(s)`:'Sem pontos temporários';
   d.append(note);
-  const edit=makeInput('Valor atual',current,v=>{s[key]=Math.max(0,Math.floor(Number(v)||0));renderResources();save()},'number');
+  const edit=makeInput('Valor atual',current,v=>{s[key]=Math.max(0,Math.floor(Number(v)||0));save()},'number');
+  const editInput=edit.querySelector('input');
+  editInput.onchange=()=>renderResources();
   d.append(edit);
   const actions=document.createElement('div');actions.className='resource-actions';
   const minus=document.createElement('button');minus.textContent='− 1';minus.type='button';
@@ -288,6 +298,17 @@ $('file').onchange=async()=>{
  }catch(e){alert('Arquivo de ficha inválido.')}
  finally{$('file').value=''}
 };
+function render(){
+ recalc();renderFields();renderAttrs();renderResources();renderSkills();renderAbilities();renderFormulas();
+}
+// Na primeira abertura desta versão, começa com Vida e Ímpeto cheios.
+recalc();
+if(!s.resourceInit){
+ s.vida=s.vidaMax;
+ s.imp=s.impMax;
+ s.resourceInit=true;
+ save();
+}
 function render(){
  recalc();renderFields();renderAttrs();renderResources();renderSkills();renderAbilities();renderFormulas();
 }
