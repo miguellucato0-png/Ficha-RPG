@@ -28,6 +28,15 @@ textarea{min-height:70px}
 .skill-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 4px;border-bottom:1px solid #574332}
 .skill-row:last-child{border-bottom:0}
 .skill-row select{width:100px;flex-shrink:0}
+.resource-card{min-width:0}
+.resource-bar{height:13px;background:#17151c;border:1px solid #655744;border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.resource-fill{height:100%;width:0;background:#b94d54;border-radius:99px;transition:width .15s}
+.resource-card[data-resource='imp'] .resource-fill{background:#6e83c5}
+.resource-extra{min-height:1.4em;color:#e4bc73;font-size:.85em}
+.resource-controls{display:flex;align-items:center;gap:8px;margin:8px 0}
+.resource-controls button{width:42px;height:40px;padding:4px;font-size:1.25rem}
+.resource-controls input{min-width:0;width:76px;text-align:center}
+.resource-max input{width:100%}
 @media(max-width:420px){.skill-row select{width:90px}}
 @media print{button,details{display:none}body,section,.stat{background:white;color:black}h1,h2{color:black}}
 </style>
@@ -167,12 +176,37 @@ function makeDiceSelect(value,onchange){
 function resources(){
  let root=$('resources');root.replaceChildren();
  for(let [label,k,max] of [['Vida','vida','vidaMax'],['Ímpeto','imp','impMax']]){
-  let d=document.createElement('div');d.className='stat';
+  let d=document.createElement('div');d.className='stat resource-card';d.dataset.resource=k;
   let h=document.createElement('b');h.textContent=label;d.append(h);
-  let cur=input('Atual',s[k],v=>{s[k]=Math.max(0,+v);save()},'number');
-  let mx=input('Máximo',s[max],v=>{s[max]=Math.max(0,+v);save()},'number');
+
+  let current=Math.max(0,Number(s[k])||0), maximum=Math.max(0,Number(s[max])||0);
+  let bar=document.createElement('div');bar.className='resource-bar';bar.setAttribute('role','progressbar');
+  bar.setAttribute('aria-label',label);bar.setAttribute('aria-valuemin','0');
+  bar.setAttribute('aria-valuemax',String(maximum));bar.setAttribute('aria-valuenow',String(current));
+  let fill=document.createElement('div');fill.className='resource-fill';
+  fill.style.width=(maximum>0?Math.min(100,current/maximum*100):(current>0?100:0))+'%';
+  bar.append(fill);d.append(bar);
+
+  let controls=document.createElement('div');controls.className='resource-controls';
+  let minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Diminuir '+label);
+  let value=document.createElement('input');value.type='number';value.min='0';value.step='1';value.value=current;value.setAttribute('aria-label',label+' atual');
+  let plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Aumentar '+label);
+  const update=v=>{s[k]=Math.max(0,Math.floor(Number(v)||0));resources();save()};
+  minus.onclick=()=>update(current-1);plus.onclick=()=>update(current+1);
+  value.onchange=()=>update(value.value);
+  value.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();value.blur()}};
+  controls.append(minus,value,plus);d.append(controls);
+
+  let extra=document.createElement('div');extra.className='resource-extra';
+  let temporary=Math.max(0,current-maximum);
+  extra.textContent=temporary>0?temporary+' '+(k==='vida'?'PV temporários':'Ímpeto temporário'): ' ';
+  d.append(extra);
+
+  let mx=input('Máximo',maximum,v=>{s[max]=Math.max(0,Math.floor(Number(v)||0));resources();save()},'number');
+  mx.className='resource-max';
+  mx.querySelector('input').step='1';
   mx.querySelector('input').disabled=!!s.formulas[k==='vida'?0:1];
-  d.append(cur,mx);root.append(d)
+  d.append(mx);root.append(d)
  }
 }
 function lists(){
