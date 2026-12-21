@@ -3,7 +3,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#15131a;color:#eee8df;font:16px system-ui}main{max-width:900px;margin:auto;padding:16px}header{text-align:center;padding:20px 0}h1,h2{color:#e4bc73}h1{font-size:2.6rem;letter-spacing:.15em;margin:0}h2{font-size:1.25rem;margin:0 0 12px}section{background:#231e29;border:1px solid #574332;border-radius:14px;padding:16px;margin:14px 0}input,select,textarea,button{font:inherit;border:1px solid #655744;border-radius:8px;padding:9px;background:#17151c;color:#fff;max-width:100%}button{cursor:pointer;background:#50382b}label{display:block;margin:8px 0}label input,label textarea{display:block;width:100%;margin-top:4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.stat{padding:12px;background:#302735;border-radius:10px;text-align:center}.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.line input{flex:1;min-width:65px}.muted{color:#c2b6a6;font-size:.9em}summary{cursor:pointer;color:#e4bc73}textarea{min-height:70px}#result{white-space:pre-wrap}.entry{border-top:1px solid #574332;padding:8px 0} @media print{button,details{display:none}body,section,.stat{background:white;color:black}h1,h2{color:black}}
 </style></head><body><main>
-<header><h1>⚡ OLYMPIA</h1><div>Sistema de RPG • Mitologia Grega</div></header>
+<header><h1>⚡ OLYMPIA</h1><div>Sistema de RPG • Mitologia Grega</div><link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#171729"></header>
 <p id="status" class="muted">Salvamento local automático</p>
 <section><h2>Personagem</h2><div class="grid"><label>Nome<input data-field="nome"></label><label>Perfil<input data-field="perfil"></label><label>Nível<input data-field="nivel" type="number" min="1"></label><label>Divindade de origem<input data-field="divindade"></label></div><label>História<textarea data-field="historia"></textarea></label></section>
 <section><h2>Atributos</h2><div id="attrs" class="grid"></div></section>
@@ -67,4 +68,10 @@ $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObje
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.fields||!Array.isArray(x.attrs)||x.attrs.length!==3||!Array.isArray(x.skills)||!Array.isArray(x.abilities)||!Array.isArray(x.formulas)||x.formulas.length!==3)throw Error();if(confirm('Substituir a ficha atual pela importada?')){s={...defaults(),...x};render();save()}}catch(e){alert('Arquivo de ficha inválido.')}finally{$('file').value=''}};
 render();
+</script><script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js");
+    });
+  }
 </script></body></html>
