@@ -169,6 +169,21 @@ function recalc(){
  });
  // Não limitar os pontos atuais ao máximo: o excedente é temporário.
 }
+// Migração obrigatória: atualiza fórmulas antigas que já estavam salvas no navegador.
+if(Number(s.schemaVersion||0)<2){
+ const oldVida=Number(s.vida)||0, oldImp=Number(s.imp)||0;
+ const oldVidaMax=Number(s.vidaMax)||0, oldImpMax=Number(s.impMax)||0;
+ const vidaEstavaCheia=!s.resourceInit||oldVidaMax<=0||oldVida>=oldVidaMax;
+ const impEstavaCheio=!s.resourceInit||oldImpMax<=0||oldImp>=oldImpMax;
+ s.formulas=['10 + brio','10 + espirito','brio'];
+ recalc();
+ s.vida=vidaEstavaCheia?s.vidaMax:Math.min(oldVida,s.vidaMax);
+ s.imp=impEstavaCheio?s.impMax:Math.min(oldImp,s.impMax);
+ s.resourceInit=true;
+ s.schemaVersion=2;
+ try{localStorage.setItem('ficha-rpg',JSON.stringify(s))}catch(e){}
+}
+
 function makeInput(label,value,fn,type='text'){
  const l=document.createElement('label');l.textContent=label;
  const e=document.createElement('input');e.type=type;e.value=value??'';
@@ -301,12 +316,13 @@ $('file').onchange=async()=>{
 function render(){
  recalc();renderFields();renderAttrs();renderResources();renderSkills();renderAbilities();renderFormulas();
 }
-// Na primeira abertura desta versão, começa com Vida e Ímpeto cheios.
+// Garante que as barras comecem cheias na primeira abertura.
 recalc();
 if(!s.resourceInit){
  s.vida=s.vidaMax;
  s.imp=s.impMax;
  s.resourceInit=true;
+ s.schemaVersion=2;
  save();
 }
 function render(){
